@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>معرض الصور والأصوات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --card: #ffffff;
+    --text: #222;
+    --muted: #888;
+    --accent: #e07a2f;
+    --border: #e3ded4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Cairo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    text-align: center;
+    padding: 40px 16px 20px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 2rem; }
+  header p { margin: 0; color: var(--muted); }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3vw;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 3vw 60px;
+  }
+  @media (min-width: 900px) {
+    .gallery { gap: 27px; padding: 20px 27px 60px; }
+  }
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.4rem; }
+    .name { padding: 6px 4px; font-size: .8rem; }
+    .img-box { font-size: .7rem; text-align: center; }
+    .badge { width: 24px; height: 24px; font-size: .7rem; top: 6px; left: 6px; }
+    .card { border-radius: 10px; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    position: relative;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,.08); }
+  .card.playing { outline: 3px solid var(--accent); }
+
+  .img-box {
+    aspect-ratio: 1 / 1;
+    background: #eee9df;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: .95rem;
+  }
+  .img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .name {
+    padding: 12px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+  .name.empty { color: var(--muted); font-weight: 400; }
+
+  .badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    opacity: .9;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <!-- ✏️ غيّر العنوان هنا -->
+  <h1>معرض المنايك</h1>
+</header>
+
+<main class="gallery" id="gallery"></main>
+
+<script>
+/* =====================================================
+   ✏️ هون بتعبي الصور والأسماء والأصوات
+   - image: اسم ملف الصورة أو رابطها  (مثال: "images/cat.jpg")
+   - name:  الاسم اللي بيطلع تحت الصورة
+   - sound: اسم ملف الصوت أو رابطه    (مثال: "sounds/cat.mp3")
+   بدك تزيد صور؟ انسخ سطر وزيده تحت.
+   ===================================================== */
+const items = [
+  { image: "aseats/IMG_20261208_203425_840.jpg", name: "احمد المطايزة", sound: "sounds/ahmad.mp3" },
+  { image: "aseats/IMG_20261208_204241.jpg", name: "حبيشه البعابصة", sound: "sounds/hubeisheh.mp3" },
+  { image: "aseats/IMG_20261208_203507_990.jpg", name: "مالك ابو مرجة", sound: "sounds/malek.mp3" },
+  { image: "aseats/IMG_20261208_204056.jpg", name: "يحيى القحباوي", sound: "sounds/yhya.mp3" },
+  { image: "aseats/IMG_20261208_203411_224.jpg", name: "وسيم شرامطة", sound: "sounds/wasem.mp3" },
+  { image: "aseats/IMG_20261208_203422_338.jpg", name: "ايهم الكساكسة", sound: "sounds/ayham.mp3" },
+];
+
+/* ===== ما في داعي تغيّر شي تحت هالسطر ===== */
+const gallery = document.getElementById("gallery");
+let currentAudio = null;
+let currentCard = null;
+
+items.forEach((item, i) => {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const imgBox = document.createElement("div");
+  imgBox.className = "img-box";
+  if (item.image) {
+    const img = document.createElement("img");
+    img.src = item.image;
+    img.alt = item.name || "صورة";
+    imgBox.appendChild(img);
+  } else {
+    imgBox.textContent = "مكان الصورة " + (i + 1);
+  }
+
+  const name = document.createElement("div");
+  name.className = "name" + (item.name ? "" : " empty");
+  name.textContent = item.name || "مكان الاسم";
+
+  const badge = document.createElement("div");
+  badge.className = "badge";
+  badge.textContent = "🔊";
+
+  card.append(imgBox, name, badge);
+
+  card.addEventListener("click", () => {
+    if (!item.sound) {
+      alert("ما في صوت لهاي الصورة لسا — ضيفه بالكود");
+      return;
+    }
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+      currentCard && currentCard.classList.remove("playing");
+    }
+    currentAudio = new Audio(item.sound);
+    currentCard = card;
+    card.classList.add("playing");
+    currentAudio.play();
+    currentAudio.onended = () => card.classList.remove("playing");
+  });
+
+  gallery.appendChild(card);
+});
+</script>
+
+</body>
+</html>
